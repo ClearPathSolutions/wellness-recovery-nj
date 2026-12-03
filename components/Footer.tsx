@@ -4,7 +4,6 @@ import { site } from '@/lib/site';
 import { accreditations } from '@/lib/content';
 import { editorialPolicyServed, EDITORIAL_POLICY_PATH } from '@/lib/editorial';
 import Logo from './Logo';
-import CorrespondenceDisclaimer from './CorrespondenceDisclaimer';
 import { Icon } from './ui';
 
 const treatmentLinks = [
@@ -98,10 +97,15 @@ export default function Footer() {
         <FooterCol title="Company" links={companyLinks} />
       </div>
 
-      {/* Correspondence disclaimer — sits under the phone / email / address block above */}
+      {/* Correspondence disclaimer — the full text lives in the Terms of Service */}
       <div className="border-t border-white/10">
-        <div className="container py-8">
-          <CorrespondenceDisclaimer variant="compact" headingLevel={3} className="max-w-5xl" />
+        <div className="container py-4 text-xs text-cream/60">
+          <Link
+            href="/terms-of-service#electronic-communications-disclaimer"
+            className="underline underline-offset-2 hover:text-clay-300"
+          >
+            Electronic Communications &amp; Formal Correspondence Disclaimer
+          </Link>
         </div>
       </div>
 
