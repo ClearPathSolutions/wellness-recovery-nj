@@ -4,6 +4,7 @@ import { site } from '@/lib/site';
 import { accreditations } from '@/lib/content';
 import { editorialPolicyServed, EDITORIAL_POLICY_PATH } from '@/lib/editorial';
 import Logo from './Logo';
+import CorrespondenceDisclaimer from './CorrespondenceDisclaimer';
 import { Icon } from './ui';
 
 const treatmentLinks = [
@@ -95,6 +96,13 @@ export default function Footer() {
         <FooterCol title="Programs" links={treatmentLinks} />
         <FooterCol title="What We Treat" links={treatLinks} />
         <FooterCol title="Company" links={companyLinks} />
+      </div>
+
+      {/* Correspondence disclaimer — sits under the phone / email / address block above */}
+      <div className="border-t border-white/10">
+        <div className="container py-8">
+          <CorrespondenceDisclaimer variant="compact" headingLevel={3} className="max-w-5xl" />
+        </div>
       </div>
 
       {/* Accreditations */}

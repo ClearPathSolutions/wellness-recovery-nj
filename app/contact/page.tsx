@@ -4,6 +4,7 @@ import { contactHighlights } from '@/lib/content';
 import { Container, SectionHeading, Icon } from '@/components/ui';
 import PageHero from '@/components/PageHero';
 import { ContactForm } from '@/components/Forms';
+import CorrespondenceDisclaimer from '@/components/CorrespondenceDisclaimer';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/contact' },
@@ -86,6 +87,8 @@ export default function ContactPage() {
                   </div>
                 </a>
               </div>
+
+              <CorrespondenceDisclaimer variant="full" headingLevel={3} className="mt-6" />
             </div>
 
             <div className="reveal">
