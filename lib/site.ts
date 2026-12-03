@@ -48,6 +48,22 @@ export function seoTitle(title: string): string | { absolute: string } {
   return title.length + TITLE_SUFFIX.length <= MAX_TITLE ? title : { absolute: title };
 }
 
+/** Longest blog-post <title> we aim for (ClickUp 1dfjb8tm5yn). */
+export const BLOG_TITLE_MAX = 60;
+
+/**
+ * Finished <title> for a blog post: the post's SEO title when set, else the H1.
+ * Any brand already on it is stripped, then TITLE_SUFFIX is added only if the
+ * result stays within 60 chars. Never truncated, never "…". Use as an absolute
+ * title (and for og:title) so the template doesn't add the suffix again.
+ */
+export function blogPostTitle(h1: string, seo?: string | null): string {
+  const base = (seo?.trim() || h1)
+    .replace(/\s*[|–—-]\s*Wellness Recovery Center( of (New Jersey|NJ))?\s*$/i, '')
+    .trim();
+  return `${base}${TITLE_SUFFIX}`.length <= BLOG_TITLE_MAX ? `${base}${TITLE_SUFFIX}` : base;
+}
+
 export const widgets = {
   clarion: {
     // Public half of the key: the chat widget and blog feed both run in the

@@ -174,6 +174,7 @@ function toBlogPost(p: FeedPost, bodyHtml?: string): BlogPost {
   return {
     slug: p.slug,
     title: p.title,
+    seoTitle: p.seo_meta?.title?.trim() || undefined,
     date: p.published_at,
     displayDate: displayDate(p.published_at),
     author: p.author_name || '',

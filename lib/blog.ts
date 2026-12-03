@@ -1,6 +1,8 @@
 export type BlogPost = {
   slug: string;
   title: string;
+  /** SEO <title>, separate from the H1 (`title`). Clarion's meta_title, or set on a local post. Max 60 chars. */
+  seoTitle?: string;
   date: string; // ISO
   displayDate: string;
   author: string;
