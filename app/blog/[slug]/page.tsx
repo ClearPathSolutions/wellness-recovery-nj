@@ -8,7 +8,7 @@ import { Container, Icon } from '@/components/ui';
 import { CtaBand } from '@/components/sections';
 import ArticleByline from '@/components/ArticleByline';
 import { getByline, articleSchema } from '@/lib/byline';
-import { seoTitle } from '@/lib/site';
+import { blogPostTitle } from '@/lib/site';
 
 export const revalidate = 600;
 
@@ -27,11 +27,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const p = getPost(params.slug) ?? (await getClarionPost(params.slug));
   if (!p) return {};
+  // SEO title when set, else the H1; brand only within 60 chars (ClickUp 1dfjb8tm5yn).
+  const title = blogPostTitle(p.title, p.seoTitle);
   return {
-    title: seoTitle(p.title),
+    title: { absolute: title },
     description: p.excerpt,
     alternates: { canonical: `/blog/${params.slug}` },
-    openGraph: { title: p.title, description: p.excerpt, images: [p.image] },
+    openGraph: { title, description: p.excerpt, images: [p.image] },
   };
 }
 
