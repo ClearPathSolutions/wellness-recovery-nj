@@ -170,6 +170,53 @@ function withoutReviewerLine(html: string): string {
   return html.replace(/<p\b[^>]*>(?:(?!<\/p>)[\s\S])*?medically\s+reviewed\s+by(?:(?!<\/p>)[\s\S])*?<\/p>\s*/gi, '');
 }
 
+/**
+ * Hosts that count as this site: the live domain with and without www, plus
+ * NEXT_PUBLIC_SITE_URL's host so a preview or local build treats its own
+ * absolute links the same way.
+ */
+const OWN_HOSTS = new Set(
+  [site.url, process.env.NEXT_PUBLIC_SITE_URL].flatMap((u) => {
+    try {
+      return u ? [new URL(u).hostname.toLowerCase().replace(/^www\./, '')] : [];
+    } catch {
+      return [];
+    }
+  }),
+);
+const ATTR = /\s+([^\s=>"'/]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s>"']+))?/g;
+
+function isExternal(href: string): boolean {
+  const m = /^(?:https?:)?\/\/([^/?#:]+)/i.exec(href.trim());
+  return !!m && !OWN_HOSTS.has(m[1].toLowerCase().replace(/^www\./, ''));
+}
+
+/**
+ * Clarion's blog writer puts rel="noopener noreferrer nofollow" on every link
+ * in body_html, which tells Google not to follow links to this site's own
+ * treatment pages and posts (ClickUp 1dfjb8tm61m). Internal links (# anchors,
+ * relative paths, this domain with or without www) get no rel and no new tab;
+ * external citations open in a new tab and stay followed. A sponsored/ugc
+ * token is kept if Clarion ever sends one. Same rule as Double Peak and
+ * Blueview.
+ */
+function withLinkRel(html: string): string {
+  return html.replace(/<a\b([^>]*)>/gi, (_m, attrs: string) => {
+    let href = '';
+    const kept: string[] = [];
+    const rel: string[] = [];
+    for (const [, name, value = ''] of attrs.matchAll(ATTR)) {
+      const key = name.toLowerCase();
+      const raw = value.replace(/^["']|["']$/g, '');
+      if (key === 'href') href = raw;
+      if (key === 'rel') rel.push(...raw.toLowerCase().split(/\s+/).filter((t) => t === 'sponsored' || t === 'ugc'));
+      if (key !== 'rel' && key !== 'target') kept.push(value ? ` ${name}=${value}` : ` ${name}`);
+    }
+    if (!isExternal(href)) return `<a${kept.join('')}>`;
+    return `<a${kept.join('')} rel="${['noopener', 'noreferrer', ...rel].join(' ')}" target="_blank">`;
+  });
+}
+
 function toBlogPost(p: FeedPost, bodyHtml?: string): BlogPost {
   return {
     slug: p.slug,
@@ -184,7 +231,7 @@ function toBlogPost(p: FeedPost, bodyHtml?: string): BlogPost {
     excerpt: p.excerpt,
     body: [],
     source: 'clarion',
-    bodyHtml: bodyHtml ? withReferenceIds(withHeadingIds(withoutReviewerLine(onSiteImages(bodyHtml)))) : bodyHtml,
+    bodyHtml: bodyHtml ? withLinkRel(withReferenceIds(withHeadingIds(withoutReviewerLine(onSiteImages(bodyHtml))))) : bodyHtml,
     reviewerName: p.medically_reviewed_by?.trim() || undefined,
     reviewerCredentials: p.medically_reviewed_by_credentials?.trim() || undefined,
     reviewerUrl: p.medically_reviewed_by_url?.trim() || undefined,
