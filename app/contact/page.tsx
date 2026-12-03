@@ -87,14 +87,14 @@ export default function ContactPage() {
                   </div>
                 </a>
               </div>
-
-              <CorrespondenceDisclaimer variant="full" headingLevel={3} className="mt-6" />
             </div>
 
             <div className="reveal">
               <ContactForm />
             </div>
           </div>
+
+          <CorrespondenceDisclaimer variant="full" headingLevel={3} className="mt-12 lg:mt-16" />
         </Container>
       </section>
 
